@@ -34,69 +34,49 @@
   :group 'org-roam
   :group 'convenience)
 
+(cl-defun +org-roam-template (key name &key setup header-args (tags ":%^{Tags}:") (ext ".org"))
+  `(,key ,name plain "%?"
+         :target (file+head
+                  ,(concat "${id}" ext)
+                  ,(concat
+                    (when (string-suffix-p ".gpg" ext) "# -*- mode:org -*-\n")
+                    ":PROPERTIES:\n"
+                    ":ID: ${id}\n"
+                    (when header-args (format ":HEADER-ARGS: %s\n" header-args))
+                    ":END:\n"
+                    ":SETTINGS:\n"
+                    (when setup (format "#+setupfile: %s\n" setup))
+                    ":END:\n"
+                    "#+title: ${title}\n"
+                    (format "#+filetags: %s\n" tags)))
+         :jump-to-captured t
+         :immediate-finish t
+         :unnarrowed t
+         :empty-lines-before 1
+         :prepend t))
+
 (use-package org-roam :after (org persist emacsql)
   :custom
   (org-roam-node-display-template (concat "${title:40} " (propertize "${tags:80}" 'face 'org-tag)))
   (org-roam-database-connector 'sqlite-builtin)
   (org-roam-completion-everywhere nil)
   (org-roam-capture-templates
-   `(("d" "default"
-      plain "%?"
-      :target (file+head
-               "${id}.org"
-               ,(util/strings-from-file
-                 (expand-file-name "templates/default.org" user-emacs-directory)))
-      :jump-to-captured t
-      :immediate-finish t
-      :unnarrowed t
-      :empty-lines-before 1
-      :prepend t)
-     ("c" "code"
-      plain "%?"
-      :target (file+head
-               "${id}.org"
-               ,(util/strings-from-file
-                 (expand-file-name "templates/code.org" user-emacs-directory)))
-      :jump-to-captured t
-      :immediate-finish t
-      :unnarrowed t
-      :empty-lines-before 1
-      :prepend t)
-     ("j" "japanese"
-      plain "%?"
-      :target (file+head
-               "${id}.org"
-               ,(util/strings-from-file
-                 (expand-file-name "templates/japanese.org" user-emacs-directory)))
-      :jump-to-captured t
-      :immediate-finish t
-      :unnarrowed t
-      :empty-lines-before 1
-      :prepend t)
-     ("m" "mathematics"
-      plain "%?"
-      :target (file+head
-               "${id}.org"
-               ,(util/strings-from-file
-                 (expand-file-name "templates/mathematics.org" user-emacs-directory)))
-      :jump-to-captured t
-      :immediate-finish t
-      :unnarrowed t
-      :empty-lines-before 1
-      :prepend t)
-     ("e" "encrypted"
-      plain "%?"
-      :target (file+head
-               "${id}.org.gpg"
-               ,(concat
-                 "# -*- mode:org -*-\n"
-                 (util/strings-from-file
-                  (expand-file-name "templates/default.org" user-emacs-directory))))
-      :jump-to-captured t
-      :immediate-finish t
-      :unnarrowed t
-      :empty-lines-before 1
-      :prepend t)))
+   `(,(+org-roam-template "d" "default"
+                          :setup ".setup")
+     ,(+org-roam-template "c" "code"
+                          :setup ".code.setup"
+                          :header-args ":cache yes"
+                          :tags ":%^{Tags}:reference:")
+     ,(+org-roam-template "j" "japanese"
+                          :setup ".setup"
+                          :header-args ":eval no"
+                          :tags "japanese:%^{Tags}:")
+     ,(+org-roam-template "m" "mathematics"
+                          :setup ".math.setup"
+                          :header-args ":cache yes")
+     ,(+org-roam-template "e" "encrypted"
+                          :setup ".setup"
+                          :ext ".org.gpg")))
   :init
   (defun +org-roam--profile-candidate-entry (cand)
     "Create Org-roam profile CAND entry."

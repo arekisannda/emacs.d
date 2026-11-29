@@ -31,10 +31,10 @@
   (setq-local help-at-pt-display-when-idle t)
   (let ((font-family (org-entry-get (point-min) "font-family" t))
         (font-height (org-entry-get (point-min) "font-height" t)))
-    (when font-family
-      (setq-local buffer-face-mode-face `(:family ,font-family)))
-    (when font-height
-      (setq-local buffer-face-mode-face `(:height ,(string-to-number font-height)))))
+    (when (or font-family font-height)
+      (setq-local buffer-face-mode-face
+                  (append (and font-family `(:family ,font-family))
+                          (and font-height `(:height ,(string-to-number font-height)))))))
 
   (visual-line-mode 1)
   (org-modern-mode 1)
@@ -53,6 +53,19 @@
   (util/remove-capf-hooks t
     #'pcomplete-completions-at-point
     t))
+
+(defun +org-keyword-true-p (keyword)
+  (let ((value (cadr (assoc keyword (org-collect-keywords (list keyword))))))
+    (and value
+         (member (downcase (string-trim value)) '("t" "yes" "true"))
+         t)))
+
+(defun +org-babel-maybe-execute-on-save ()
+  (when (and (derived-mode-p 'org-mode)
+             (+org-keyword-true-p "BABEL_EXECUTE_ON_SAVE"))
+    (org-babel-execute-buffer)))
+
+(add-hook 'before-save-hook #'+org-babel-maybe-execute-on-save)
 
 (use-package org
   :custom
