@@ -29,7 +29,14 @@
     (posframe-delete-all))
 
   (add-hook 'enable-theme-functions #'+posframe-theme-refresh)
-  )
+
+  (defun +posframe--make-frame-invisible (frame)
+    "`make-frame-invisible' replacement to hide FRAME safely."
+    (when (and (frame-live-p frame)
+               (frame-visible-p frame))
+      (delete-frame frame)))
+
+  (advice-add #'posframe--make-frame-invisible :override #'+posframe--make-frame-invisible))
 
 (use-package which-key
   :custom
