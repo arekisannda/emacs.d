@@ -40,8 +40,8 @@
               custom-unlispify-tag-names nil
 
               fill-column 120
-              window-resize-pixelwise nil
-              frame-resize-pixelwise nil
+              window-resize-pixelwise t
+              frame-resize-pixelwise t
               tab-width 4
               tab-bar-show nil
               tab-bar-separator ""
@@ -159,6 +159,7 @@
   (set-fontset-font "fontset-default" 'kana (font-spec :family +fonts-ckj-family)))
 
 (+emacs-set-font)
+(add-to-list 'default-frame-alist '(inhibit-double-buffering . t))
 
 (setq-default frame-title-format
               '((:eval (when init-file-debug "[DEBUG] "))

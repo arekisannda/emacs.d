@@ -20,6 +20,20 @@
   (posframe-inhibit-double-buffering t)
   (posframe-mouse-banish-function #'posframe-mouse-banish-simple)
   :config
+  (defun +frame-force-paint (&optional frame)
+    (let ((f (or frame (selected-frame))))
+      (when (frame-parent f)
+        (run-with-timer
+         0 nil
+         (lambda (target)
+           (when (and (frame-live-p target)
+                      (frame-visible-p target))
+             (force-window-update target)
+             (redraw-frame target)))
+         f))))
+
+  (advice-add 'make-frame-visible :after #'+frame-force-paint)
+
   (defun +posframe-show-refresh (buffer &rest _)
     (posframe-refresh buffer))
 
@@ -34,7 +48,7 @@
     "`make-frame-invisible' replacement to hide FRAME safely."
     (when (and (frame-live-p frame)
                (frame-visible-p frame))
-      (delete-frame frame)))
+      (make-frame-invisible frame)))
 
   (advice-add #'posframe--make-frame-invisible :override #'+posframe--make-frame-invisible))
 
