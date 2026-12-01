@@ -29,37 +29,8 @@ Output only the raw code characters, nothing else — no preamble, no explanatio
      (org-mode . "")
      (text-mode . "")))
   :config
-  (defvar gptel--anthropic
-    (gptel-make-anthropic "Claude"
-      :stream t
-      :key 'gptel-api-key
-      ))
-  (defcustom gptel-backend gptel--openai
-    "LLM backend to use.
-
-    This is the default \"backend\", an object of type
-    `gptel-backend' containing connection, authentication and model
-    information.
-
-    A backend for ChatGPT is pre-defined by gptel.  Backends for
-    other LLM providers (local or remote) may be constructed using
-    one of the available backend creation functions:
-    - `gptel-make-openai'
-    - `gptel-make-azure'
-    - `gptel-make-ollama'
-    - `gptel-make-gpt4all'
-    - `gptel-make-gemini'
-    See their documentation for more information and the package
-    README for examples."
-    :safe #'always
-    :type `(choice
-            (const :tag "ChatGPT" ,gptel--openai)
-            (const :tag "Claude" ,gptel--anthropic)
-            (restricted-sexp :match-alternatives (gptel-backend-p 'nil)
-                             :tag "Other backend")))
-  (setq gptel-model 'claude-haiku-4-5-20251001)
-  (setq gptel-backend gptel--anthropic)
-  )
+  (setq gptel-model 'claude-opus-5)
+  (setq gptel-backend (gptel-make-anthropic "Claude" :stream t :key 'gptel-api-key)))
 
 (use-package agent-shell
   :demand t
