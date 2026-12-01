@@ -31,4 +31,13 @@
                 (goto-char (org-table-end)))))))))
 
   (advice-add 'org-update-dblock :around #'+om-dash-shrink-after-update)
+
+  (defun +om-dash-maybe-setup ()
+    (let* ((keyword "OM-DASH")
+           (value (cadr (assoc keyword (org-collect-keywords (list keyword))))))
+      (when (and value (member (downcase (string-trim value)) '("t" "yes" "true")) t)
+        (om-dash-mode 1))))
+
+  :hook
+  (org-mode . +om-dash-maybe-setup)
   )
