@@ -22,17 +22,28 @@
 
 (use-package pulse
   :custom
-  (pulse-delay 0.03)
+  (pulse-delay 0.02)
+  (pulse-iterations 10)
   (pulse-face-duration 0.02)
   :config
-  (defun +emacs-pulse-line (&rest _ )
+  (defun +emacs--pulse-in-window (beg end &optional face)
+    "Pulse BEG..END in the selected window only."
+    (let ((ov (make-overlay beg end)))
+      (overlay-put ov 'window (selected-window))
+      (overlay-put ov 'pulse-delete t)
+      (pulse-momentary-highlight-overlay ov (or face 'highlight))))
+
+  (defun +emacs-pulse-line (&rest _)
+    "Pulse the current line in the selected window only."
     (interactive)
-    (pulse-momentary-highlight-one-line (point) 'highlight))
+    (+emacs--pulse-in-window (line-beginning-position)
+                             (line-beginning-position 2)))
 
   (defun +emacs-pulse-window (&rest _)
+    "Pulse the visible part of the selected window only."
     (interactive)
-    (if (seq-some (lambda (f) (eq (frame-focus-state f) t)) (frame-list))
-        (pulse-momentary-highlight-region (point-min) (point-max) 'highlight)))
+    (when (seq-some (lambda (f) (eq (frame-focus-state f) t)) (frame-list))
+      (+emacs--pulse-in-window (point-min) (point-max))))
 
   (advice-add #'bookmark-jump :after #'+emacs-pulse-line))
 

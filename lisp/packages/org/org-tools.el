@@ -41,3 +41,9 @@
   :hook
   (org-mode . +om-dash-maybe-setup)
   )
+
+(use-package phscroll
+  :custom
+  (phscroll-use-fringe nil)
+  :hook
+  (org-mode . org-phscroll-mode))

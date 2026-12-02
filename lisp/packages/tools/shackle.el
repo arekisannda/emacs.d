@@ -246,6 +246,7 @@
        "^\\*Org Preview.*\\*$"
        "^\\*Org Src.*\\*$"
 
+       google-translate-mode
        calc-trail-mode
        dictionary-mode
        pr-review-input-mode
@@ -351,11 +352,26 @@
        backtrace-mode)
       ,@(+shackle-display-side-bottom-preset-select-size-0))
 
-
      (("^ \\*transient\\*$")
       ,@(+shackle-display-side-bottom-preset-size-0))
 
      ;;; base mode fallback
+     (("^\\*Customize Apropos\\*$"
+       "^\\*Customize .*\\*$"
+       "^\\*Customize.*\\*$"
+
+       help-mode
+       Custom-mode
+       special-mode)
+      :flags (enable-alt-face)
+      :width (lambda (total)
+               (min total
+                    (alist-get 'window-width (+shackle-get-dimensions 'right))))
+      :border-color ,(doom-color 'vertical-bar)
+      :position posframe-poshandler-frame-top-right-corner
+      :custom util/windows-display-buffer-in-sub-frame
+      :size +shackle-get-dimensions)
+
      ((org-mode)
       :if (lambda (_ buffer)
             (or (org-agenda-file-p (buffer-file-name buffer))
@@ -397,22 +413,6 @@
               ))
       :custom util/windows-display-buffer-in-popup-window
       ,@(+shackle-display-popup-preset-select))
-
-     (("^\\*Customize Apropos\\*$"
-       "^\\*Customize .*\\*$"
-       "^\\*Customize.*\\*$"
-
-       help-mode
-       Custom-mode
-       special-mode)
-      :flags (enable-alt-face)
-      :width (lambda (total)
-               (min total
-                    (alist-get 'window-width (+shackle-get-dimensions 'right))))
-      :border-color ,(doom-color 'vertical-bar)
-      :position posframe-poshandler-frame-top-right-corner
-      :custom util/windows-display-buffer-in-sub-frame
-      :size +shackle-get-dimensions)
 
      ((prog-mode
        text-mode
